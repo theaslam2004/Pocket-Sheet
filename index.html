@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>Pocket Sheet</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="splashScreen" class="splash-screen" aria-label="Pocket Sheet loading">
+      <img src="assets/pocket-sheet-logo.png" alt="" />
+      <strong>Pocket Sheet</strong>
+    </div>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <div class="brand-line">
+            <img src="assets/pocket-sheet-logo.png" alt="" />
+            <div>
+              <p class="eyebrow">Expense Tracker</p>
+              <h1>Pocket Sheet</h1>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="currency-control">
+            <span>Currency</span>
+            <div class="picker-control" data-picker="currency">
+              <button id="currencyButton" class="picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span id="currencyLabel">INR</span>
+                <svg class="picker-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+              </button>
+              <div id="currencyMenu" class="picker-menu currency-menu" role="listbox" aria-label="Currency" hidden>
+                <button type="button" role="option" data-currency="INR">INR</button>
+                <button type="button" role="option" data-currency="USD">USD</button>
+                <button type="button" role="option" data-currency="EUR">EUR</button>
+                <button type="button" role="option" data-currency="GBP">GBP</button>
+              </div>
+            </div>
+            <select id="currencySelect" class="sr-only" aria-hidden="true" tabindex="-1">
+              <option value="INR">INR</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+          <button class="header-menu-button view-button" type="button" data-target="menu" aria-label="Open tools">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"></path><path d="M18 7h2"></path><circle cx="16" cy="7" r="2"></circle><path d="M4 17h2"></path><path d="M10 17h10"></path><circle cx="8" cy="17" r="2"></circle><path d="M4 12h5"></path><path d="M13 12h7"></path><circle cx="11" cy="12" r="2"></circle></svg>
+            <span>Tools</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="month-switcher">
+        <span>Month</span>
+        <div class="picker-control month-control" data-picker="month">
+          <button id="monthButton" class="picker-trigger month-trigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <span id="monthButtonLabel">Current month</span>
+            <svg class="picker-icon calendar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v4"></path><path d="M17 3v4"></path><path d="M4 9h16"></path><rect x="4" y="5" width="16" height="16" rx="3"></rect></svg>
+          </button>
+          <section id="monthMenu" class="picker-menu month-menu" aria-label="Choose month" hidden>
+            <div class="month-menu-head">
+              <button id="previousYearButton" type="button" aria-label="Previous year">&#8249;</button>
+              <strong id="pickerYear">2026</strong>
+              <button id="nextYearButton" type="button" aria-label="Next year">&#8250;</button>
+            </div>
+            <div id="monthChoices" class="month-choices"></div>
+            <button id="currentMonthButton" class="current-month-button" type="button">This month</button>
+          </section>
+        </div>
+        <input id="monthFilter" class="sr-only" type="month" tabindex="-1" aria-hidden="true" />
+      </div>
+
+      <section class="app-view active" data-view="home" aria-label="Home view">
+        <section class="summary-rail" aria-label="Monthly summary">
+          <div id="summaryGrid" class="summary-grid">
+            <article class="metric highlight">
+              <p>Spent this month</p>
+              <strong id="monthlySpent">0</strong>
+              <span id="monthLabel">Current month</span>
+            </article>
+            <article class="metric">
+              <p>Income left</p>
+              <strong id="salaryLeft">0</strong>
+              <span id="salaryState">Add salary</span>
+            </article>
+            <article class="metric">
+              <p>Budget left</p>
+              <strong id="budgetLeft">0</strong>
+              <span id="budgetState">Ready</span>
+            </article>
+            <article class="metric">
+              <p>Daily average</p>
+              <strong id="dailyAverage">0</strong>
+              <span id="transactionCount">0 transactions</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel compare-panel">
+          <div class="mini-heading">
+            <h2>Month compare</h2>
+            <span id="compareDirection">No previous spend</span>
+          </div>
+          <div class="compare-grid">
+            <article>
+              <span>This month</span>
+              <strong id="compareCurrent">0</strong>
+            </article>
+            <article>
+              <span id="previousMonthLabel">Previous month</span>
+              <strong id="comparePrevious">0</strong>
+            </article>
+            <article>
+              <span>Difference</span>
+              <strong id="compareDifference">0</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="insights-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Overview</p>
+              <h2>Monthly pulse</h2>
+            </div>
+          </div>
+          <div class="visual-grid">
+            <article class="visual-card">
+              <div class="mini-heading">
+                <h3>Categories</h3>
+                <span id="topCategory">No data</span>
+              </div>
+              <div class="category-visual">
+                <div id="categoryRing" class="category-ring" aria-label="Category spend chart"></div>
+                <div id="categoryLegend" class="legend"></div>
+              </div>
+            </article>
+
+            <article class="visual-card">
+              <div class="mini-heading">
+                <h3>Month graph</h3>
+                <span id="trendState">Quiet week</span>
+              </div>
+              <div id="trendChart" class="trend-chart" aria-label="Current and previous month spending chart"></div>
+            </article>
+          </div>
+
+          <div class="insight-strip">
+            <article>
+              <span>Non-essential</span>
+              <strong id="wantsShare">0%</strong>
+            </article>
+            <article>
+              <span>Recurring</span>
+              <strong id="recurringTotal">0</strong>
+            </article>
+            <article>
+              <span>Largest expense</span>
+              <strong id="largestExpense">0</strong>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section class="app-view" data-view="add" aria-label="Add expense view">
+        <section class="entry-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Add</p>
+              <h2>New expense</h2>
+            </div>
+          </div>
+
+          <form id="expenseForm" class="expense-form">
+            <label>
+              <span>Expense name</span>
+              <input id="titleInput" name="title" type="text" maxlength="42" placeholder="Groceries" required />
+            </label>
+            <div class="form-row">
+              <label>
+                <span>Amount</span>
+                <input id="amountInput" name="amount" type="text" inputmode="decimal" placeholder="0.00" required />
+              </label>
+              <label>
+                <span>Date</span>
+                <input id="dateInput" name="date" type="date" required />
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                <span>Category</span>
+                <select id="categoryInput" name="category" required>
+                  <option value="Food">Food</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Health">Health</option>
+                  <option value="Home">Home</option>
+                  <option value="Fun">Fun</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>
+                <span>Payment</span>
+                <select id="paymentInput" name="payment">
+                  <option value="Card">Card</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank">Bank</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span>Note</span>
+              <input id="noteInput" name="note" type="text" maxlength="60" placeholder="Optional" />
+            </label>
+            <div class="check-row">
+              <label class="check-control">
+                <input id="essentialInput" name="essential" type="checkbox" checked />
+                <span>Essential</span>
+              </label>
+              <label class="check-control">
+                <input id="recurringInput" name="recurring" type="checkbox" />
+                <span>Recurring</span>
+              </label>
+            </div>
+            <button class="primary-button" type="submit">Add expense</button>
+          </form>
+
+          <div class="quick-add">
+            <p>Suggested</p>
+            <div id="quickAddList" class="chip-row"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="app-view" data-view="plan" aria-label="Salary plan view">
+        <section class="insights-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Plan</p>
+              <h2>Salary and budget</h2>
+            </div>
+          </div>
+
+          <div class="salary-planner">
+            <div class="planner-header">
+              <div>
+                <p class="eyebrow">Income</p>
+                <h3>Salary plan</h3>
+                <span id="salaryLock" class="lock-badge">Open</span>
+              </div>
+              <div class="spendable-copy">
+                <span>Safe to spend left</span>
+                <strong id="spendableSalary">0</strong>
+              </div>
+            </div>
+            <div class="planner-grid">
+              <label>
+                <span>Monthly salary</span>
+                <input id="salaryInput" type="number" inputmode="decimal" min="0" step="100" placeholder="Enter salary" />
+              </label>
+              <label>
+                <span>Savings target</span>
+                <input id="savingsInput" type="number" inputmode="decimal" min="0" step="100" placeholder="Keep aside" />
+              </label>
+            </div>
+            <div class="planner-actions">
+              <button id="saveSalaryButton" class="quiet-button" type="button">Save salary</button>
+            </div>
+            <form id="extraIncomeForm" class="extra-income-form">
+              <div class="planner-grid">
+                <label>
+                  <span>Extra income</span>
+                  <input id="extraIncomeInput" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Incentive amount" />
+                </label>
+                <label>
+                  <span>Source</span>
+                  <input id="extraIncomeLabel" type="text" maxlength="24" placeholder="Incentive" />
+                </label>
+              </div>
+              <button class="quiet-button" type="submit">Add income</button>
+            </form>
+            <div class="salary-flow">
+              <article>
+                <span>Salary</span>
+                <strong id="salaryTotal">0</strong>
+              </article>
+              <article>
+                <span>Extra income</span>
+                <strong id="extraIncomeTotal">0</strong>
+              </article>
+              <article>
+                <span>Expense budget</span>
+                <strong id="suggestedBudget">0</strong>
+              </article>
+            </div>
+            <div id="extraIncomeList" class="income-list"></div>
+            <p id="budgetGuide" class="planner-note"></p>
+          </div>
+
+        </section>
+      </section>
+
+      <section class="app-view" data-view="history" aria-label="Transactions view">
+        <section class="transactions-panel panel">
+        <div class="section-heading">
+            <div>
+              <p class="eyebrow">Review</p>
+              <h2>Transactions</h2>
+            </div>
+        </div>
+
+        <div class="filters">
+          <label class="search-field">
+            <span>Search</span>
+            <input id="searchInput" type="search" placeholder="Name or note" />
+          </label>
+          <label>
+            <span>Category</span>
+            <select id="categoryFilter">
+              <option value="All">All</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Bills">Bills</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health">Health</option>
+              <option value="Home">Home</option>
+              <option value="Fun">Fun</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label>
+            <span>Sort</span>
+            <select id="sortFilter">
+              <option value="latest">Latest</option>
+              <option value="highest">Highest</option>
+              <option value="lowest">Lowest</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <strong>No expenses match this view.</strong>
+          <span>Add a transaction or adjust the filters.</span>
+        </div>
+        <div id="transactionList" class="transaction-list" aria-live="polite"></div>
+      </section>
+      </section>
+
+      <section class="app-view" data-view="menu" aria-label="Menu view">
+        <section class="panel menu-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Menu</p>
+              <h2>Tools</h2>
+            </div>
+          </div>
+          <div class="menu-actions">
+            <button id="exportButton" class="quiet-button" type="button">Export CSV</button>
+            <button id="clearButton" class="danger-button" type="button">Clear expenses</button>
+          </div>
+          <div class="settings-list">
+            <article class="settings-card appearance-card">
+              <div>
+                <strong>Appearance</strong>
+                <span>Light / Dark</span>
+              </div>
+              <button id="themeToggle" class="theme-switch" type="button" aria-label="Toggle theme" title="Toggle theme">
+                <span class="sun-orbit" aria-hidden="true"></span>
+                <span class="moon-orbit" aria-hidden="true"></span>
+                <span class="theme-thumb" aria-hidden="true"></span>
+              </button>
+            </article>
+          </div>
+
+          <section class="money-keeper" aria-label="Borrowed and lent money">
+            <div class="mini-heading">
+              <div>
+                <p class="eyebrow">Money tracker</p>
+                <h3>Borrow / Lend</h3>
+              </div>
+              <span id="debtDueToday">No dues today</span>
+            </div>
+            <div class="debt-summary">
+              <article>
+                <span>To pay back</span>
+                <strong id="borrowedTotal">0</strong>
+              </article>
+              <article>
+                <span>To receive</span>
+                <strong id="lentTotal">0</strong>
+              </article>
+            </div>
+            <form id="debtForm" class="debt-form">
+              <div class="segmented-control" role="group" aria-label="Money direction">
+                <label>
+                  <input type="radio" name="debtType" value="lent" checked />
+                  <span>Money to receive</span>
+                </label>
+                <label>
+                  <input type="radio" name="debtType" value="borrowed" />
+                  <span>Money to pay back</span>
+                </label>
+              </div>
+              <label>
+                <span>Person</span>
+                <input id="debtPersonInput" type="text" maxlength="32" placeholder="Name" required />
+              </label>
+              <div class="form-row">
+                <label>
+                  <span>Amount</span>
+                  <input id="debtAmountInput" type="text" inputmode="decimal" placeholder="0" required />
+                </label>
+                <label>
+                  <span id="debtDateLabel">Expected receive date</span>
+                  <input id="debtDueInput" type="date" required />
+                </label>
+              </div>
+              <label>
+                <span>Note</span>
+                <input id="debtNoteInput" type="text" maxlength="48" placeholder="Optional" />
+              </label>
+              <button class="primary-button" type="submit">Save reminder</button>
+            </form>
+            <div id="debtReminderBanner" class="reminder-banner" hidden>
+              <span id="debtReminderText"></span>
+              <button id="playReminderButton" class="quiet-button" type="button">Sound</button>
+            </div>
+            <div id="debtList" class="debt-list"></div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main menu">
+      <button class="nav-button active" type="button" data-target="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8"></path><path d="M5 9.6V21h14V9.6"></path><path d="M9 21v-6h6v6"></path></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-button" type="button" data-target="add">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+        <span>Add</span>
+      </button>
+      <button class="nav-button" type="button" data-target="plan">
+        <span id="salaryNavSymbol" class="salary-nav-symbol" aria-hidden="true">₹</span>
+        <span>Salary</span>
+      </button>
+      <button class="nav-button" type="button" data-target="history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg>
+        <span>History</span>
+      </button>
+      <button class="nav-button" type="button" data-target="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"></path><path d="M18 7h2"></path><circle cx="16" cy="7" r="2"></circle><path d="M4 17h2"></path><path d="M10 17h10"></path><circle cx="8" cy="17" r="2"></circle><path d="M4 12h5"></path><path d="M13 12h7"></path><circle cx="11" cy="12" r="2"></circle></svg>
+        <span>Menu</span>
+      </button>
+    </nav>
+
+    <template id="transactionTemplate">
+      <article class="transaction">
+        <button type="button" class="delete-button" aria-label="Delete expense" title="Delete expense">Delete</button>
+        <div class="transaction-card">
+          <div class="category-mark"></div>
+          <div class="transaction-copy">
+            <div class="transaction-title-row">
+              <h3></h3>
+              <div class="tag-list"></div>
+            </div>
+            <p></p>
+          </div>
+          <div class="transaction-amount">
+            <strong></strong>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>

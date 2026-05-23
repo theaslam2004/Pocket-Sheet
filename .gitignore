@@ -1,0 +1,13 @@
+# Web and Android build output
+android/.gradle/
+android/.idea/
+android/**/build/
+/.android-build/
+android/local.properties
+
+# Android Studio generated copied web assets
+android/app/src/main/assets/
+
+# Operating system noise
+.DS_Store
+Thumbs.db
