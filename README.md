@@ -33,8 +33,12 @@ Salary is saved once for each selected month. Extra income can still be added la
 
 ## How Friends Can Install
 
-1. Open the public GitHub repository.
-2. Download `pocket-sheet-debug.apk` when it is uploaded.
+Direct APK link:
+
+[Download Pocket Sheet APK](https://raw.githubusercontent.com/theaslam2004/Pocket-Sheet/main/releases/pocket-sheet-debug.apk)
+
+1. Open the direct APK link above.
+2. If GitHub shows "Sorry about that, but we can't show files that are this big", tap `View raw`.
 3. Send the APK to the Android phone.
 4. On the phone, tap the APK.
 5. If Android blocks installation, enable `Install unknown apps` for the app used to open the APK, such as Chrome, Files, or WhatsApp.
