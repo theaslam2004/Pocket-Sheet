@@ -233,6 +233,20 @@ function formatEntryAmount(value) {
   return decimal === undefined ? groupedWhole : `${groupedWhole}.${decimal.slice(0, 2)}`;
 }
 
+function formatShortMoney(value) {
+  const amount = Number(value) || 0;
+
+  if (Math.abs(amount) >= 100000) {
+    return `${currencyMark(state.currency)}${Math.round(amount / 1000)}k`;
+  }
+
+  if (Math.abs(amount) >= 10000) {
+    return `${currencyMark(state.currency)}${(amount / 1000).toFixed(1).replace(".0", "")}k`;
+  }
+
+  return formatMoney(amount);
+}
+
 function formatDate(dateValue) {
   return new Intl.DateTimeFormat(undefined, {
     day: "numeric",
@@ -673,10 +687,12 @@ function renderTrendChart() {
             const x = index * groupWidth + groupWidth / 2;
             const currentHeight = (week.current / max) * 96;
             const previousHeight = (week.previous / max) * 96;
+            const labelY = Math.max(14, baseline - Math.max(currentHeight, previousHeight) - 8);
 
             return `
-              <rect class="bar-current" x="${x - barWidth - 2}" y="${baseline - currentHeight}" width="${barWidth}" height="${currentHeight || 2}" rx="4"></rect>
-              <rect class="bar-previous" x="${x + 2}" y="${baseline - previousHeight}" width="${barWidth}" height="${previousHeight || 2}" rx="4"></rect>
+              <rect class="bar-current" style="--bar-delay:${index * 55}ms" x="${x - barWidth - 2}" y="${baseline - currentHeight}" width="${barWidth}" height="${currentHeight || 2}" rx="4"></rect>
+              <rect class="bar-previous" style="--bar-delay:${index * 55 + 70}ms" x="${x + 2}" y="${baseline - previousHeight}" width="${barWidth}" height="${previousHeight || 2}" rx="4"></rect>
+              ${week.current || week.previous ? `<text class="bar-amount" x="${x}" y="${labelY}" text-anchor="middle">${formatShortMoney(Math.max(week.current, week.previous))}</text>` : ""}
               <text x="${x}" y="151" text-anchor="middle">${week.label}</text>
             `;
           },
@@ -770,6 +786,40 @@ function maybePlayDueReminder() {
   playReminderSound();
 }
 
+function setupSwipeDelete(article, card, openClass = "delete-open") {
+  let startX = 0;
+  let currentX = 0;
+  let swiping = false;
+
+  card.addEventListener("touchstart", (event) => {
+    startX = event.touches[0].clientX;
+    currentX = startX;
+    swiping = true;
+    article.classList.remove(openClass);
+  }, { passive: true });
+
+  card.addEventListener("touchmove", (event) => {
+    if (!swiping) {
+      return;
+    }
+
+    currentX = event.touches[0].clientX;
+    const distance = Math.min(Math.max(startX - currentX, 0), 96);
+    card.style.transform = `translateX(${-distance}px)`;
+  }, { passive: true });
+
+  card.addEventListener("touchend", () => {
+    if (!swiping) {
+      return;
+    }
+
+    swiping = false;
+    const shouldOpen = startX - currentX > 54;
+    article.classList.toggle(openClass, shouldOpen);
+    card.style.transform = "";
+  });
+}
+
 function renderDebts() {
   updateDebtModeCopy();
   const debts = [...state.debts].sort((first, second) => {
@@ -806,19 +856,20 @@ function renderDebts() {
     const isDue = !debt.paid && debt.dueDate <= todayValue();
     row.className = `debt-item${debt.paid ? " paid" : ""}${isDue ? " due" : ""}`;
     row.innerHTML = `
-      <div>
-        <span>${debt.type === "lent" ? "To receive" : "To pay back"}</span>
-        <strong>${debt.person}</strong>
-        <p>${debt.type === "lent" ? "Expected receive" : "Expected payback"}: ${formatDate(debt.dueDate)}${debt.note ? ` | ${debt.note}` : ""}</p>
-      </div>
-      <div class="debt-side">
-        <strong>${formatMoney(debt.amount)}</strong>
+      <button class="debt-delete-button" type="button" data-action="delete">Delete</button>
+      <div class="debt-card">
         <div>
+          <span>${debt.type === "lent" ? "To receive" : "To pay back"}</span>
+          <strong>${debt.person}</strong>
+          <p>${debt.type === "lent" ? "Expected receive" : "Expected payback"}: ${formatDate(debt.dueDate)}${debt.note ? ` | ${debt.note}` : ""}</p>
+        </div>
+        <div class="debt-side">
+          <strong>${formatMoney(debt.amount)}</strong>
           <button class="quiet-button" type="button" data-action="paid">${debt.paid ? "Paid" : "Mark paid"}</button>
-          <button class="danger-button" type="button" data-action="delete">Delete</button>
         </div>
       </div>
     `;
+    const card = row.querySelector(".debt-card");
     row.querySelector("[data-action='paid']").addEventListener("click", () => {
       state.debts = state.debts.map((item) =>
         item.id === debt.id ? { ...item, paid: !item.paid } : item,
@@ -834,6 +885,7 @@ function renderDebts() {
         render();
       }, 220);
     });
+    setupSwipeDelete(row, card);
     elements.debtList.append(row);
   });
 }
@@ -877,38 +929,7 @@ function renderTransactions() {
       }, 260);
     };
 
-    let startX = 0;
-    let currentX = 0;
-    let swiping = false;
-
-    card.addEventListener("touchstart", (event) => {
-      startX = event.touches[0].clientX;
-      currentX = startX;
-      swiping = true;
-      article.classList.remove("delete-open");
-    }, { passive: true });
-
-    card.addEventListener("touchmove", (event) => {
-      if (!swiping) {
-        return;
-      }
-
-      currentX = event.touches[0].clientX;
-      const distance = Math.min(Math.max(startX - currentX, 0), 96);
-      card.style.transform = `translateX(${-distance}px)`;
-    }, { passive: true });
-
-    card.addEventListener("touchend", () => {
-      if (!swiping) {
-        return;
-      }
-
-      swiping = false;
-      const shouldOpen = startX - currentX > 54;
-      article.classList.toggle("delete-open", shouldOpen);
-      card.style.transform = "";
-    });
-
+    setupSwipeDelete(article, card);
     deleteButton.addEventListener("click", removeExpense);
 
     elements.transactionList.append(row);
