@@ -8,7 +8,7 @@ Pocket Sheet is a mobile-first Android expense tracker for daily expenses, month
 - Auto-suggest frequent expenses in Quick Add.
 - Lock monthly salary once, then add incentives or extra income separately.
 - Track savings target and safe-to-spend balance.
-- Compare this month vs previous month in the Month Graph.
+- Compare this month, this week, last month, and the difference in the Month Graph.
 - Track money to receive and money to pay back with expected dates.
 - Export expenses as CSV.
 - Test AdMob banner in Android debug builds.

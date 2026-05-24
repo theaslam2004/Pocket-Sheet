@@ -640,6 +640,13 @@ function renderTrendChart() {
   const previousMonth = previousMonthValue(currentMonth);
   const current = monthWeekData(currentMonth);
   const previous = monthWeekData(previousMonth);
+  const selectedMonthDate = new Date(`${currentMonth}-01T12:00:00`);
+  const today = new Date();
+  const selectedIsCurrentMonth = currentMonth === currentMonthValue();
+  const activeDay = selectedIsCurrentMonth
+    ? today.getDate()
+    : new Date(selectedMonthDate.getFullYear(), selectedMonthDate.getMonth() + 1, 0).getDate();
+  const activeWeekIndex = Math.min(Math.floor((activeDay - 1) / 7), current.length - 1);
   const count = Math.max(current.length, previous.length);
   const weeks = Array.from({ length: count }, (_, index) => ({
     label: `W${index + 1}`,
@@ -648,6 +655,7 @@ function renderTrendChart() {
   }));
   const currentTotal = totalOf(current);
   const previousTotal = totalOf(previous);
+  const activeWeekTotal = current[activeWeekIndex]?.amount || 0;
   const difference = currentTotal - previousTotal;
   const max = Math.max(...weeks.flatMap((week) => [week.current, week.previous]), 1);
   const width = 360;
@@ -682,20 +690,21 @@ function renderTrendChart() {
       </g>
     </svg>
     <div class="trend-details">
-      <span>This ${formatMoney(currentTotal)}</span>
-      <span>Previous ${formatMoney(previousTotal)}</span>
-      <strong>${difference === 0 ? "Same spend" : `${difference > 0 ? "+" : "-"}${formatMoney(Math.abs(difference))}`}</strong>
+      <span><small>This month</small>${formatMoney(currentTotal)}</span>
+      <span><small>This week</small>${formatMoney(activeWeekTotal)}</span>
+      <span><small>Last month</small>${formatMoney(previousTotal)}</span>
+      <strong><small>Difference</small>${difference === 0 ? "No change" : `${difference > 0 ? "+" : "-"}${formatMoney(Math.abs(difference))}`}</strong>
     </div>
   `;
 
   elements.trendState.textContent = previousTotal
     ? difference > 0
-      ? "Higher than previous"
+      ? "More than last month"
       : difference < 0
-        ? "Lower than previous"
-        : "Same as previous"
+        ? "Less than last month"
+        : "Same as last month"
     : currentTotal
-      ? "No previous data"
+      ? "No last month data"
       : "No spend yet";
 }
 
